@@ -1,36 +1,26 @@
 # Amplitude Audio Plugin Template
 
-This template repository provides the basics to start a new plugin project for Amplitude Audio. The template uses C++ and [CMake](https://cmake.org) for development, and [vcpkg](https://vcpkg.io) for package management. You may need to install them first.
+This template repository provides the basics to start a new plugin project for the [Amplitude Audio SDK](https://github.com/AmplitudeAudio/sdk) 1.0.0 or later. It uses C++20 and [xmake](https://xmake.io) 3.0.4 or later, which also downloads and builds the SDK and the other dependencies.
 
 ## Get started
 
-Search for `TODO` comments in template files and follow the instructions. You will also need to update the vcpkg manifest file (`vcpkg.json`) with your plugin details (name, description, version, etc.).
+Search for `TODO` comments in the template files and follow the instructions.
 
-## How to build
+A plugin is described by one `PluginDescriptor`, exported with `AM_DEFINE_PLUGIN`. The engine calls `Register` when the plugin is loaded, and `Unregister` before its library is closed. The engine refuses the plugins built for another version of the plugin interface.
 
-Configure the CMake project by giving the path to your Amplitude Audio SDK installation:
-
-```bash
-$ cmake -DCMAKE_TOOLCHAIN_FILE:STRING=/path/to/vcpkg/scripts/buildsystems/vcpkg.cmake -DAM_SDK_PATH:STRING=/path/to/sdk --no-warn-unused-cli -S/path/to/my-plugin -B/path/to/my-plugin/build -G Ninja
-```
-
-> Note: We recommend to use Ninja as the generator, but you can use the one you wish.
-
-Once configured, you can build the project using:
+## Build
 
 ```bash
-$ cmake --build /path/to/my-plugin/build --target all
+xmake f -m release        # or: -m debug
+xmake build
+xmake install -o /path/to/sdk
 ```
 
-Then, you can install the plugin in the SDK folder with:
+The last command installs the library in `lib/<arch>-<platform>/shared`, the same folder as the libraries of the SDK. Add `--static_plugin=y` to the first command to build a static library instead, installed in `lib/<arch>-<platform>/static`. Plugins are always static on iOS and Android.
 
-```bash
-$ cmake --build /path/to/my-plugin/build --target install
-```
+## Use
 
-## How to use
-
-You should use the plugin canonical name (the same name as the CMake project) when loading the plugin through the engine:
+Load the plugin by the name of its library, after the memory manager is initialized, and before the engine is:
 
 ```cpp
 // Release builds
@@ -40,6 +30,16 @@ Engine::LoadPlugin(AM_OS_STRING("PluginIdentifier"));
 Engine::LoadPlugin(AM_OS_STRING("PluginIdentifier_d"));
 ```
 
+When the plugin is linked statically, reference it once in a source file of the game, then register it:
+
+```cpp
+// At global scope
+AM_STATIC_LINK_PLUGIN(PluginIdentifier)
+
+// Before the initialization of the engine
+Engine::RegisterStaticPlugins();
+```
+
 ## License
 
-This template is licensed under the [Apache License 2.0](https://github.com/AmplitudeAudio/plugin-flac/blob/main/LICENSE). You have the right to change the licensing for your custom plugin.
+This template is licensed under the [Apache License 2.0](https://github.com/AmplitudeAudio/plugin-template/blob/main/LICENSE). You have the right to change the licensing for your custom plugin.

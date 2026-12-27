@@ -14,59 +14,37 @@
 
 #include <Plugin.h>
 
-AM_API_PRIVATE Engine* s_engine = nullptr;
-AM_API_PRIVATE MemoryManager* s_memoryManager = nullptr;
-
-extern "C" {
-
-AM_API_PLUGIN const char* PluginName()
+namespace
 {
-    return "My plugin name";
-}
+    bool Register([[maybe_unused]] const PluginHost* host)
+    {
+        // TODO: Register your extensions here (codecs, drivers, filters, resamplers, etc.)
 
-AM_API_PLUGIN const char* PluginVersion()
-{
-    return "0.1.0";
-}
+        return true;
+    }
 
-AM_API_PLUGIN const char* PluginDescription()
-{
-    return "My plugin description";
-}
+    bool Unregister([[maybe_unused]] const PluginHost* host)
+    {
+        // TODO: Unregister your extensions here
 
-AM_API_PLUGIN const char* PluginAuthor()
-{
-    return "My company name";
-}
+        return true;
+    }
 
-AM_API_PLUGIN const char* PluginCopyright()
-{
-    return "Copyright (c) My company name. All rights Reserved.";
-}
+    // TODO: Update these details with those of your plugin
+    constexpr PluginDescriptor kDescriptor = {
+        .abiVersion = AM_PLUGIN_ABI_VERSION,
+        .structSize = sizeof(PluginDescriptor),
+        .name = "My plugin name",
+        .version = "0.1.0",
+        .description = "My plugin description",
+        .author = "My company name",
+        .copyright = "Copyright (c) My company name. All rights Reserved.",
+        .license = "Apache License, Version 2.0",
+        .Register = Register,
+        .Unregister = Unregister,
+        .GetInterface = nullptr,
+    };
+} // namespace
 
-AM_API_PLUGIN const char* PluginLicense()
-{
-    return "Apache License, Version 2.0";
-}
-
-AM_API_PLUGIN bool RegisterPlugin(Engine* engine, MemoryManager* memoryManager)
-{
-    s_engine = engine;
-    s_memoryManager = memoryManager;
-
-    // TODO: Initialize your plugin here
-
-    return true;
-}
-
-AM_API_PLUGIN bool UnregisterPlugin()
-{
-    // TODO: Clean up your plugin here
-
-    s_engine = nullptr;
-    s_memoryManager = nullptr;
-
-    return true;
-}
-
-} // extern "C"
+// TODO: Replace PluginIdentifier with the identifier of your plugin
+AM_DEFINE_PLUGIN(PluginIdentifier, kDescriptor)
