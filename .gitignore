@@ -41,3 +41,8 @@ gen/
 
 # VCPKG
 vcpkg_installed/
+
+# xmake
+.xmake/
+compile_commands.json
+sdk/
